@@ -1,0 +1,6 @@
+feature,area,priority,original,clone,notes
+Location and size filtering,F01,must,yes,yes,Synthetic workflow
+Dog profile and shortlist,F02,must,yes,yes,Synthetic workflow
+Application and review,F03,must,yes,yes,Synthetic workflow
+Shelter intake and adoption,F04,must,yes,yes,Synthetic workflow
+National shelter onboarding,Operations,must,yes,partial,Registration works but real intake is pending

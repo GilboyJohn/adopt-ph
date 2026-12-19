@@ -1,0 +1,112 @@
+.filters {
+  display: flex;
+  gap: 1rem;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.filters label {
+  min-width: 9rem;
+  flex: 1;
+  max-width: 17rem;
+}
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem 1.5rem;
+}
+.pet {
+  position: relative;
+}
+.portrait {
+  width: 100%;
+  border-radius: 27px;
+  display: block;
+}
+.profile {
+  display: grid;
+  gap: 0.38rem;
+  width: 100%;
+  text-align: left;
+  border-radius: 27px;
+}
+.profile .between {
+  margin-top: 0.5rem;
+}
+.profile strong {
+  font:
+    800 1.55rem Display,
+    serif;
+}
+.fav {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: white;
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  border: 1px solid #e8e8e8;
+}
+.liked svg {
+  fill: #ae2843;
+  color: #ae2843;
+}
+.filters select,
+.primary,
+.secondary {
+  border-radius: 2rem;
+}
+.profile small svg {
+  vertical-align: -0.15rem;
+}
+dialog .portrait {
+  max-height: 31vh;
+  background: var(--bg);
+}
+@media (max-width: 950px) {
+  .gallery {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 550px) {
+  .gallery {
+    grid-template-columns: 1fr;
+  }
+  .filters {
+    gap: 0.65rem;
+  }
+  .filters label {
+    min-width: 40%;
+  }
+  .filters label:first-child {
+    max-width: none;
+    flex-basis: 100%;
+  }
+  .filters .plain {
+    min-height: 38px;
+  }
+  .filters select {
+    padding: 0.66rem;
+  }
+  .portrait {
+    border-radius: 21px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .head {
+    transform-origin: center;
+    transform-box: fill-box;
+    transition: rotate 0.35s ease-out;
+  }
+  .profile:is(:hover, :focus-visible) .head {
+    rotate: 8deg;
+  }
+  .liked svg {
+    animation: like 0.35s ease-out;
+  }
+  @keyframes like {
+    50% {
+      transform: scale(1.25);
+    }
+  }
+}

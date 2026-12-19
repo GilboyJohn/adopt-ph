@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "Ampon · Adopt a dog",
+  "short_name": "Ampon",
+  "description": "Find adoptable dogs across Philippine shelters and manage each application through placement.",
+  "display": "standalone",
+  "theme_color": "#294e40",
+  "background_color": "#fdf9ef",
+  "start_url": "/",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
