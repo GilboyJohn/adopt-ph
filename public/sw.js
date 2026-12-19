@@ -1,4 +1,4 @@
-const cacheName = 'adopt-ph-v1'
+const cacheName = 'adopt-ph-v2'
 const shell = [
   '/',
   '/tokens.css',
