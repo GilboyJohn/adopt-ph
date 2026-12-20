@@ -18,6 +18,19 @@ export const stages = [
   'Approved',
   'Adopted',
 ]
+const openStages = stages.slice(0, -1)
+export const isOpen = (stage) => openStages.includes(stage)
+const signedIn = (u) => Boolean(u.id) && u.role !== 'guest'
+// The standalone demo uses a single sample account for both sides of a visit.
+const selfReview = (r, u) => r.owner === u.id && u.id !== 'demo'
+
+export function visitToday() {
+  const zone = 'Asia/Manila'
+  return (
+    globalThis.Temporal?.Now?.plainDateISO(zone).toString() ??
+    new Intl.DateTimeFormat('sv-SE', { timeZone: zone }).format()
+  )
+}
 export const seed = () => ({
   shelters: [
     { id: 'davao', name: 'Riverbend Rescue', city: 'Davao City' },
@@ -72,26 +85,73 @@ export const seed = () => ({
     status: 'Available',
   })),
   requests: [],
+  saved: [],
 })
+
+function application(r, dog, reviewer) {
+  const open = isOpen(r.stage)
+  const view = {
+    id: r.id,
+    dog: r.dog,
+    name: r.name,
+    shelter: r.shelter,
+    alias: r.alias,
+    stage: r.stage,
+    paused: open && dog.status === 'On hold',
+  }
+  if (reviewer) view.canReview = open && !selfReview(r, reviewer)
+  // Staff history needs the decision, not the applicant's contact details.
+  if (!reviewer || open)
+    return { ...view, email: r.email, plan: r.plan, visit: r.visit }
+  return view
+}
+
 export function project(s, u) {
+  const member = signedIn(u)
+  const staff = member && Boolean(u.staff)
+  const byId = new Map(s.dogs.map((dog) => [dog.id, dog]))
+  const mine = []
+  const inbox = []
+  if (member) {
+    for (const r of s.requests) {
+      const dog = byId.get(r.dog)
+      if (!dog || dog.shelter !== r.shelter) continue
+      if (r.owner === u.id) mine.push(application(r, dog))
+      if (allowed(u, dog.shelter)) inbox.push(application(r, dog, u))
+    }
+  }
   return {
     revision: s.revision,
-    staff: u.staff,
-    root: allowed(u, '*'),
+    staff,
+    root: staff && allowed(u, '*'),
     shelters: s.shelters,
-    scopes: s.shelters.filter((x) => allowed(u, x.id)),
+    scopes: s.shelters.filter((x) => staff && allowed(u, x.id)),
     dogs: s.dogs.filter(
-      (x) => x.status === 'Available' || allowed(u, x.shelter),
+      (x) => x.status === 'Available' || (staff && allowed(u, x.shelter)),
     ),
-    mine: s.requests
-      .filter((x) => x.owner === u.id)
-      .map(({ owner, ...r }) => r),
-    inbox: s.requests
-      .filter((x) => allowed(u, x.shelter))
-      .map(({ owner, ...r }) => r),
+    saved: member
+      ? (s.saved ?? [])
+          .filter(
+            (x) => x.owner === u.id && byId.get(x.dog)?.status === 'Available',
+          )
+          .map((x) => x.dog)
+      : [],
+    mine,
+    inbox,
   }
 }
 export function apply(s, t, d, u) {
+  check(signedIn(u), 'Sign in to continue.')
+  if (t === 'save') {
+    const dog = item(s.dogs, d.id)
+    check(dog.status === 'Available', 'This dog is no longer available.')
+    // Workspaces created before account saves have no saved list yet.
+    const saved = (s.saved ??= [])
+    const index = saved.findIndex((x) => x.owner === u.id && x.dog === dog.id)
+    if (index === -1) saved.push({ owner: u.id, dog: dog.id })
+    else saved.splice(index, 1)
+    return
+  }
   if (t === 'shelter') {
     requireScope(u, '*')
     const code = str(d.code, 30)
@@ -122,17 +182,22 @@ export function apply(s, t, d, u) {
     check(dog.status === 'Available', 'This dog is no longer available.')
     check(
       !s.requests.some(
-        (r) =>
-          r.dog === dog.id &&
-          r.owner === u.id &&
-          !['Withdrawn', 'Declined'].includes(r.stage),
+        (r) => r.dog === dog.id && r.owner === u.id && isOpen(r.stage),
       ),
       'You already have an application for this dog.',
     )
+    const email = str(d.email, 150)
     check(
-      /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(str(d.email, 150)),
+      /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email),
       'Use a valid reply address.',
     )
+    const visit = day(d.visit)
+    check(
+      visit >= visitToday(),
+      'Choose today or a later date in the Philippines.',
+    )
+    const plan =
+      typeof d.plan === 'string' ? d.plan.replace(/\r\n?|\n/g, ' ') : d.plan
     s.requests.unshift({
       id: id(),
       dog: dog.id,
@@ -140,9 +205,9 @@ export function apply(s, t, d, u) {
       shelter: dog.shelter,
       owner: u.id,
       alias: str(d.alias, 50),
-      email: d.email,
-      plan: str(d.plan, 360),
-      visit: day(d.visit),
+      email,
+      plan: str(plan, 360),
+      visit,
       stage: stages[0],
     })
     return
@@ -154,35 +219,31 @@ export function apply(s, t, d, u) {
     dog.status = dog.status === 'Available' ? 'On hold' : 'Available'
     return
   }
-  const r = item(s.requests, d.id),
-    dog = item(s.dogs, r.dog)
-  check(
-    stages.slice(0, -1).includes(r.stage) && dog.status !== 'Adopted',
-    'Application is closed.',
+  check(['withdraw', 'decline', 'advance'].includes(t))
+  const r = s.requests.find(
+    (x) =>
+      x.id === d.id &&
+      (t === 'withdraw' ? x.owner === u.id : allowed(u, x.shelter)),
   )
+  check(r, 'Record unavailable.')
+  const dog = item(s.dogs, r.dog)
+  check(dog.shelter === r.shelter, 'Record unavailable.')
+  check(isOpen(r.stage) && dog.status !== 'Adopted', 'Application is closed.')
   if (t === 'withdraw') {
-    check(r.owner === u.id)
     r.stage = 'Withdrawn'
     return
   }
-  requireScope(u, r.shelter)
+  check(!selfReview(r, u), 'Another staff member must review your application.')
   if (t === 'decline') {
     r.stage = 'Declined'
     return
   }
-  check(
-    t === 'advance' && dog.status === 'Available',
-    'Reopen the listing to continue.',
-  )
+  check(dog.status === 'Available', 'Reopen the listing to continue.')
   r.stage = stages[stages.indexOf(r.stage) + 1]
   if (r.stage === 'Adopted') {
     dog.status = 'Adopted'
     for (const other of s.requests)
-      if (
-        other.dog === dog.id &&
-        other.id !== r.id &&
-        stages.includes(other.stage)
-      )
+      if (other.dog === dog.id && other.id !== r.id && isOpen(other.stage))
         other.stage = 'Placed elsewhere'
   }
 }

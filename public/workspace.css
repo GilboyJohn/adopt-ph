@@ -5,9 +5,47 @@
   flex-wrap: wrap;
 }
 .filters label {
-  min-width: 9rem;
-  flex: 1;
-  max-width: 17rem;
+  flex: 1 1 9rem;
+}
+.filters label:first-child {
+  flex: 1.5 1 13rem;
+}
+.filters input,
+.filters select,
+.filters button {
+  min-block-size: 48px;
+}
+.filters input::placeholder,
+form[data-form='apply'] input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.directory {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+  gap: 1rem;
+}
+.application {
+  gap: 1rem;
+}
+.application h2 {
+  font-size: 1.35rem;
+}
+.application h2,
+.application h3,
+.profile strong {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.history summary {
+  cursor: pointer;
+  font-weight: 750;
+  padding-block: 0.8rem;
+  border-block-start: 1px solid var(--line);
+}
+form[data-form='apply'] textarea {
+  resize: vertical;
+  min-block-size: 6rem;
 }
 .gallery {
   display: grid;
@@ -38,8 +76,8 @@
     serif;
 }
 .fav {
-  width: 46px;
-  height: 46px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   background: white;
   position: absolute;
@@ -51,6 +89,7 @@
   fill: #ae2843;
   color: #ae2843;
 }
+.filters input,
 .filters select,
 .primary,
 .secondary {
@@ -61,35 +100,40 @@
 }
 dialog .portrait {
   max-height: 31vh;
+  max-height: 31dvh;
   background: var(--bg);
 }
 @media (max-width: 950px) {
   .gallery {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 550px) {
   .gallery {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.65rem;
   }
-  .filters label {
-    min-width: 40%;
+  .filters .row {
+    grid-column: 1 / -1;
   }
-  .filters label:first-child {
-    max-width: none;
-    flex-basis: 100%;
+  .filters .primary {
+    flex: 1;
   }
-  .filters .plain {
-    min-height: 38px;
-  }
+  .filters input,
   .filters select {
     padding: 0.66rem;
   }
   .portrait {
     border-radius: 21px;
+  }
+}
+@media (max-width: 20rem) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (prefers-reduced-motion: no-preference) {

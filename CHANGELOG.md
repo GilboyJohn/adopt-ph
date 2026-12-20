@@ -1,5 +1,12 @@
 # Ampon releases
 
+## 0.2.0 · Staging
+
+- Added registration, sign-in, single-use recovery codes, approval of access requests and session revocation.
+- Added a Pages Functions API backed by D1 and a matching local SQLite runtime. Shared evaluation is now the default.
+- Adopters own their favorites and applications. Each manager can maintain listings and review applications for one shelter. Administrators can add shelters.
+- Start with a fresh database and archive previous key-based trials. See the operator guide.
+
 ## 0.1.0
 
 Find adoptable dogs across Philippine shelters and manage each application through placement.
