@@ -5,3 +5,17 @@ Try the example in the README and search open issues before opening a new one. D
 Fork the repository and use a focused branch. Run `npm run check`, then `npm start`. Exercise the changed flow with touch, keyboard, narrow screens, reduced motion and a disconnected network. Add a regression test for each behavior or authorization change. For a shell change, update the service worker cache version and asset list.
 
 Submit a focused pull request with screenshots when helpful, test results, limitations and credit for actual contributors. Request review and resolve feedback. Keep personal data, private assets, secrets, restricted branding and unrelated changes out of the diff. Contributions must be compatible with MIT and include notices for any third-party work.
+
+## Check that adoption closes only the right dog’s applications
+
+Place one of two dogs with the same name. Check that an unrelated application stays open, a competing applicant sees the placement, and a withdrawn request keeps its original status.
+
+Run just this scenario from the repository root with Node.js 24 or newer.
+
+```sh
+node --test test/placement.test.js
+```
+
+Try reapplying after a withdrawal. Check the previous decision and the new request separately. Run `npm run check` before submitting a change.
+
+Use [Discussions](https://github.com/GilboyJohn/adopt-ph/discussions) for questions about expected behavior. For a reproducible bug, include your Node.js version, the smallest failing example and the result you expected. Use fictional dogs and example.org addresses. Omit real applicant details and shelter records.
