@@ -1,7 +1,7 @@
 <p align="center"><img src="public/icon-192.png" width="68" height="68" alt=""></p>
 <h1 align="center">Ampon</h1>
 <p align="center"><strong>Find adoptable dogs across Philippine shelters and manage each application through placement.</strong></p>
-<p align="center"><a href="https://adoption.tedxlanang.com">Open the demo</a> · <a href="#quickstart">Quickstart</a> · <a href="https://github.com/GilboyJohn/adopt-ph/releases/latest">Latest release</a> · <a href="CONTRIBUTING.md">Contribute</a></p>
+<p align="center"><a href="https://adoption.tedxlanang.com">Open staging</a> · <a href="#quickstart">Quickstart</a> · <a href="https://github.com/GilboyJohn/adopt-ph/releases/latest">Latest release</a> · <a href="CONTRIBUTING.md">Contribute</a></p>
 <p align="center"><img src="https://github.com/GilboyJohn/adopt-ph/actions/workflows/verify.yml/badge.svg" alt="Verification status"> <img src="https://img.shields.io/badge/Node.js-24%2B-265c48" alt="Node 24 or newer"> <img src="https://img.shields.io/badge/license-MIT-205781" alt="MIT license"></p>
 <p align="center"><img src="docs/preview.png" width="960" alt="Ampon showing find a dog with fictional records"></p>
 
@@ -22,13 +22,21 @@ Open [the local app](http://127.0.0.1:4183). You can also extract the release ZI
 
 ## Try the workflow
 
-Filter for **Davao City**. Save Milo, open the profile, and apply using a fictional email such as `visitor@example.org`. Use **Shelters** to review the application, schedule the next step and complete adoption. Check **Applications** and the public list.
+Choose **Sign in → Create account** and save your recovery code. Use fictional information only. The [operator guide](docs/OPERATIONS.md) explains local administrator setup and approval of role requests.
 
-The public demo is isolated to this browser. **Demo → Reset demo data** clears the example records and preferences. Use your browser’s install menu to add the PWA to your home screen. Once cached, the demo shell works offline.
+Browse the dogs, save a favorite and send an application. Use another browser profile with access to that shelter to review the application. Sign back in as the adopter to check progress.
+
+## Install and navigate
+
+Search by dog or shelter, save a favorite and follow the application timeline. Shelter managers can filter reviews by stage and preview listings before intake.
+
+Choose **Install** in the header for installation or browser instructions. A phone uses bottom navigation with the same destinations as desktop. The PWA can open its offline screen without a connection. Shared records require connectivity.
+
+Administrators can use **Account → Manage access** to find requests, review assigned roles, manage suspensions and inspect the activity log.
 
 ## Shared evaluation
 
-The optional server provides a central SQLite workspace, server-side permissions, scoped data and revision checks. API responses stay out of the service worker cache. See the [operator guide](docs/OPERATIONS.md) for configuration, storage and data boundaries.
+The default server uses SQLite. Cloudflare Pages uses a separate D1 database with the same API. Sign in on a second device to continue. The installable PWA caches the application shell. Account data and shared updates require connectivity. Set `DEMO=1` on a separate local origin for a browser-only walkthrough with sample administrator access.
 
 The gallery uses six original illustrative portraits and fictional Philippine shelters. No real adoption, shelter onboarding, visit booking, identity check or email delivery occurs. Shelter personnel make all placement decisions. Software use is free. Individual shelters set their own policies.
 
