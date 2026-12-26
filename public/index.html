@@ -2,13 +2,25 @@
 <html lang="en" data-mode="shared">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
     <meta name="theme-color" content="#294e40" />
     <meta
       name="description"
       content="Find adoptable dogs across Philippine shelters and manage each application through placement."
     />
     <title>Ampon · Adopt a dog</title>
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Ampon" />
+    <link
+      rel="preload"
+      href="/body.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
@@ -25,7 +37,28 @@
           ><img src="/icon-192.png" width="43" height="43" alt="" />Ampon</a
         >
         <nav aria-label="Main"></nav>
-        <button id="account" class="secondary">Sign in</button>
+        <div class="app-tools">
+          <button
+            id="install-app"
+            class="plain"
+            type="button"
+            aria-label="Install app"
+            title="Install app"
+            hidden
+          >
+            Install
+          </button>
+          <a
+            href="#access"
+            id="admin-link"
+            class="plain"
+            aria-label="Access management"
+            title="Manage access"
+            hidden
+            >Access</a
+          >
+          <button id="account" class="secondary" type="button">Sign in</button>
+        </div>
       </div>
     </header>
     <div id="offline" role="status"></div>

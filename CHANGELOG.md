@@ -2,6 +2,9 @@
 
 ## 0.2.0 · Staging
 
+- Search by dog or shelter, save a favorite and follow the application timeline. Shelter managers can filter reviews by stage and preview listings before intake.
+- Added a responsive access directory with a history of administrative decisions, PWA shortcuts, installation guidance and an offline retry screen.
+
 - Added registration, sign-in, single-use recovery codes, approval of access requests and session revocation.
 - Added a Pages Functions API backed by D1 and a matching local SQLite runtime. Shared evaluation is now the default.
 - Adopters own their favorites and applications. Each manager can maintain listings and review applications for one shelter. Administrators can add shelters.
