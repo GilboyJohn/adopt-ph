@@ -26,7 +26,7 @@
 
 Visitors can compare adoptable dogs and request a visit. Shelter staff can pause listings, review applications and record placement decisions.
 
-A **Maskariño Foundation Incorporated** project. This early release is for evaluation with fictional records only.
+Ampon is a **Maskariño Foundation Incorporated** project maintained by [Gilbert John Maskarino](https://github.com/GilboyJohn). This early release is for evaluation with fictional records only.
 
 ## Quickstart
 
