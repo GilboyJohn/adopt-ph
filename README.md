@@ -43,9 +43,20 @@ Open [the local app](http://127.0.0.1:4183). You can also extract the release ZI
 
 ## Try the workflow
 
+### Return to a saved dog
+
+Choose the heart on Milo’s card, then open **Saved** to find his profile again.
+
+<p align="center">
+  <a href="docs/navigation-feedback.png"><img src="docs/navigation-feedback.png" width="310" alt="Ampon highlights Saved above Milo’s illustration, age and location in Davao City."></a><br>
+  <sub>The filled heart shows Milo is on this device’s shortlist.</sub>
+</p>
+
+Switch sections with a tap or use **Tab** and **Enter**. The selected icon lifts slightly while its label stays in place. With reduced motion enabled, the icon stays still. The underline marks the current section and the focus ring follows the keyboard.
+
 ### Follow Milo from the gallery to adoption
 
-Set **Location** to **Davao City**. Milo and Chico remain. Save Milo with the heart, then open his profile.
+Set **Location** to **Davao City**. Milo and Chico remain. Open Milo’s profile by selecting his illustration.
 
 <p align="center">
   <a href="docs/milo-profile.png"><img src="docs/milo-profile.png" width="800" alt="Milo’s profile shows Riverbend Rescue, care notes and the Apply to adopt button."></a><br>
