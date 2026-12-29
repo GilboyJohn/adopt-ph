@@ -117,7 +117,7 @@ export async function act(type, values = {}, msg = 'Saved', after) {
   ui.busy = true
   try {
     if (shared)
-      ui.data = await api('action', {
+      ui.data = await api(['photo', 'remove-photo'].includes(type) ? 'photo' : 'action', {
         type,
         values,
         revision: ui.data.revision,
@@ -259,8 +259,11 @@ on('submit', async (ev) => {
     draw(true)
     return
   }
-  await submit(f.dataset.form, d, f.dataset.id)
+  await submit(f.dataset.form, d, f.dataset.id, f)
 })
+document.addEventListener('error', (ev) => {
+  if (ev.target.matches?.('img.shelter-photo')) ev.target.remove()
+}, true)
 on('change', (ev) => change(ev.target))
 addEventListener('hashchange', () => {
   if (dialog.open) dialog.close()

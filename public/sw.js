@@ -1,4 +1,4 @@
-const cacheName = 'adopt-ph-v3'
+const cacheName = 'adopt-ph-v4'
 const shell = [
   '/',
   '/tokens.css',
@@ -6,6 +6,7 @@ const shell = [
   '/workspace.css',
   '/app.js',
   '/views.js',
+  '/photo.js',
   '/icons.js',
   '/model.js',
   '/rules.js',

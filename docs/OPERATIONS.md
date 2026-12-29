@@ -9,6 +9,16 @@ Start with a disposable local workspace and synthetic examples. The static demo 
 
 `davao`, `cebu` and `qc` manage separate shelters. A network administrator can register another shelter and assign it a unique code. Add that code to your local key configuration. Applicant details are visible only to their original browser session and assigned staff.
 
+### Optional listing photos
+
+In the shared Node workspace, open **Shelters** and choose **Add photo**. Use a synthetic JPEG or PNG up to 5 MiB. Check the picture and its description for identifying details, including badges, phone numbers and addresses. Only use material you have permission to publish. A checkbox records that you confirmed permission. Keep any permission documents private.
+
+The browser flattens the image onto white, resizes the longest edge to at most 480 pixels and sends RGB pixels with the description. The original stays on your device. The server creates a PNG containing only image headers, compressed pixels and an end marker. It stores that image and a confirmation time in the private SQLite workspace. There is no original-file endpoint. The image is visible on available listings, including to visitors. Paused and adopted listings stop serving the image.
+
+Choose **Replace photo** to upload another, or **Remove photo** and confirm to delete the stored portrait and restore the illustration. A prior URL stops working on replacement or deletion. This does not revoke copies someone already downloaded or clear older database backups. Images are excluded from the offline cache. The illustration remains available in the static demo, for missing photos and when an image cannot load.
+
+Run `node --test test/photos.test.js` to check staff permissions, limits, PNG contents, invalidation and deletion with synthetic pixels.
+
 ### Disposable local example
 
 In a private terminal, run the following command to create a one-time local evaluation configuration and show its temporary administrator key. Do not use a recorded terminal or share the output.

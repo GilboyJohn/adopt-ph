@@ -22,15 +22,30 @@ import {
 
 import { sizes, stages } from './model.js'
 import { portrait } from './art.js'
+import { preparePhoto } from './photo.js'
 export const labels = () => ['Find a dog', 'Saved', 'Applications', 'Shelters']
 const org = (id) => ui.data.shelters.find((x) => x.id === id)
 const saved = () => ui.load('saved', [])
 const age = (x) =>
   x.age === 0 ? 'Puppy' : x.age + ' year' + (x.age === 1 ? '' : 's')
 const place = (x) => e(org(x.shelter).name) + ' · ' + e(org(x.shelter).city)
+function picture(x) {
+  const photo = ui.shared && x.photo
+  const image = photo
+    ? `<img class="portrait shelter-photo" src="/api/photo/${e(photo.token)}" alt="${e(photo.alt)}" loading="lazy">`
+    : ''
+  return image + portrait(x.art)
+}
+function photoButtons(x) {
+  if (!ui.shared) return ''
+  const upload = x.status === 'Adopted' ? '' : btn(
+    x.photo ? 'Replace photo' : 'Add photo', 'photo', x.id, 'secondary')
+  const remove = x.photo ? btn('Remove photo', 'remove-photo', x.id, 'plain') : ''
+  return upload + remove
+}
 function card(x) {
   const liked = saved().includes(x.id)
-  return `<article class="pet"><button class="profile" data-do="profile" data-id="${x.id}">${portrait(x.art)}<span class="between"><strong>${e(x.name)}</strong>${icon('arrow-up-right', 24)}</span><span>${age(x)} · ${e(x.size)} · Aspin</span><small>${icon('map-pin', 16)} ${e(org(x.shelter).city)}</small></button><button class="fav ${liked ? 'liked' : ''}" data-do="save" data-id="${x.id}" aria-pressed="${liked}" aria-label="Save ${e(x.name)}">${icon('heart', 21)}</button></article>`
+  return `<article class="pet"><button class="profile" data-do="profile" data-id="${x.id}">${picture(x)}<span class="between"><strong>${e(x.name)}</strong>${icon('arrow-up-right', 24)}</span><span>${age(x)} · ${e(x.size)} · Aspin</span><small>${icon('map-pin', 16)} ${e(org(x.shelter).city)}</small></button><button class="fav ${liked ? 'liked' : ''}" data-do="save" data-id="${x.id}" aria-pressed="${liked}" aria-label="Save ${e(x.name)}">${icon('heart', 21)}</button></article>`
 }
 const request = (r, staff) => {
   const open = stages.slice(0, -1).includes(r.stage)
@@ -78,7 +93,7 @@ export function render() {
                .filter((x) => x.shelter === o.id)
                .map(
                  (x) =>
-                   `<div class="item"><strong>${e(x.name)}</strong>${tag(x.status)}${x.status === 'Adopted' ? '' : btn(x.status === 'Available' ? 'Pause' : 'Reopen', 'listing', x.id, 'secondary')}</div>`,
+                   `<div class="item" role="group" aria-label="${e(x.name)}"><strong>${e(x.name)}</strong>${tag(x.status)}${photoButtons(x)}${x.status === 'Adopted' ? '' : btn(x.status === 'Available' ? 'Pause' : 'Reopen', 'listing', x.id, 'secondary')}</div>`,
                )
                .join('')
            : ''
@@ -111,8 +126,22 @@ export async function click(t, id) {
   if (t === 'profile')
     return modal(
       x.name,
-      `<div class="stack">${portrait(x.art)}<strong>${age(x)} · ${x.size} · Aspin</strong><small>${place(x)}</small><p>${e(x.bio)}</p>${ui.data.mine.some((r) => r.dog === id && stages.includes(r.stage)) ? link('View application', 2) : btn('Apply to adopt', 'apply', id, 'primary', 'paw-print')}</div>`,
+      `<div class="stack">${picture(x)}<strong>${age(x)} · ${x.size} · Aspin</strong><small>${place(x)}</small><p>${e(x.bio)}</p>${ui.data.mine.some((r) => r.dog === id && stages.includes(r.stage)) ? link('View application', 2) : btn('Apply to adopt', 'apply', id, 'primary', 'paw-print')}</div>`,
     )
+  if (ui.shared && t === 'photo')
+    return modal('Photo for ' + x.name, form(t,
+      `<p>Use a fictional sample here. Only the resized image is shared. The original stays on your device.</p>
+       <label for="picture">JPEG or PNG, up to 5 MiB</label>
+       <input id="picture" name="picture" type="file" accept="image/jpeg,image/png" required>
+       <label for="description">Describe the dog for people who can’t see the photo</label>
+       <input id="description" type="text" name="alt" maxlength="180" required>
+       <label class="photo-consent"><input type="checkbox" name="rights" required>
+       I have permission to publish this photo on the listing.</label>`,
+      x.photo ? 'Replace photo' : 'Save photo', id))
+  if (ui.shared && t === 'remove-photo')
+    return modal('Remove photo?', form(t,
+      `<p>Delete the saved photo for ${e(x.name)} and restore the illustration.</p>`,
+      'Remove photo', id))
   if (t === 'apply')
     return modal(
       'Apply for ' + x.name,
@@ -209,7 +238,22 @@ export async function click(t, id) {
   if (['listing', 'advance'].includes(t))
     await act(t, { id }, 'Shelter updated')
 }
-export async function submit(t, d, id) {
+export async function submit(t, d, id, fields) {
+  if (t === 'photo') {
+    const button = fields.querySelector('.primary')
+    if (button.disabled) return
+    button.disabled = true
+    try {
+      const pixels = await preparePhoto(d.picture)
+      if (!fields.closest('dialog[open]') ||
+          fields.elements.picture.files[0] !== d.picture ||
+          !fields.elements.rights.checked || !fields.reportValidity()) return
+      await act(t, { ...pixels, id, rights: true, alt: fields.elements.alt.value }, 'Photo saved')
+    } finally {
+      button.disabled = false
+    }
+    return
+  }
   await act(
     t,
     { ...d, id },
