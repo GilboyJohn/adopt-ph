@@ -1,3 +1,9 @@
 CREATE TABLE IF NOT EXISTS workspace(id INTEGER PRIMARY KEY CHECK(id=1), body TEXT NOT NULL CHECK(json_valid(body)), revision INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY, subject TEXT NOT NULL, scope TEXT NOT NULL, expires INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires);
+CREATE TABLE IF NOT EXISTS portraits(
+  dog TEXT PRIMARY KEY,
+  token TEXT UNIQUE NOT NULL,
+  image BLOB NOT NULL,
+  confirmed TEXT NOT NULL
+);

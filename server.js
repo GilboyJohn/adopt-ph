@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url'
 import { extname } from 'node:path'
 import { seed, project, apply } from './public/model.js'
 import { Invalid, check } from './public/rules.js'
+import { changePhoto } from './photos.js'
 const folder = new URL('./public/', import.meta.url)
 const headers = readFileSync(new URL('_headers', folder), 'utf8')
   .split('\n')
@@ -84,13 +85,16 @@ export function createApp({
         return
       }
       if (!shared) return send(404, { error: 'Shared mode is off.' })
+      const portrait = /^\/api\/photo\/([a-f0-9-]{36})$/.exec(path)
+      const photoAction = path === '/api/photo'
       if (
+        !portrait && !photoAction &&
         !['/api/state', '/api/login', '/api/logout', '/api/action'].includes(
           path,
         )
       )
         return send(404, { error: 'Unknown endpoint.' })
-      if (req.method !== (path === '/api/state' ? 'GET' : 'POST'))
+      if (req.method !== (portrait || path === '/api/state' ? 'GET' : 'POST'))
         return send(405, { error: 'Method not allowed.' })
       const expected = origin || 'http://127.0.0.1:' + server.address().port
       if (
@@ -111,6 +115,26 @@ export function createApp({
       counts.set(bucket, (counts.get(bucket) || 0) + 1)
       if (counts.get(bucket) > (path === '/api/login' ? 12 : 300))
         return send(429, { error: 'Too many requests. Try again in a minute.' })
+      if (portrait) {
+        const dog = read().dogs.find((d) =>
+          d.status === 'Available' && d.photo?.token === portrait[1])
+        const stored = dog && db.prepare('SELECT image FROM portraits WHERE dog=? AND token=?')
+          .get(dog.id, portrait[1])
+        if (!stored) return send(404, { error: 'Photo unavailable.' })
+        res.writeHead(200, { 'Content-Type': 'image/png', 'Cross-Origin-Resource-Policy': 'same-origin' })
+        return res.end(stored.image)
+      }
+      const cookie = 'sid4183'
+      const sid = (req.headers.cookie || '')
+        .split(';')
+        .map((s) => s.trim())
+        .find((s) => s.startsWith(cookie + '='))
+        ?.slice(cookie.length + 1)
+      const session = () => sid && db.prepare(
+        'SELECT subject,scope FROM sessions WHERE id=? AND expires>?',
+      ).get(sid, Date.now())
+      if (photoAction && !session()?.scope)
+        return send(403, { error: 'Sign in to your shelter first.' })
       let data = {}
       if (req.method === 'POST') {
         if (req.headers['content-type']?.split(';')[0] !== 'application/json')
@@ -119,7 +143,8 @@ export function createApp({
         let size = 0
         for await (const part of req) {
           size += part.length
-          if (size > 16384) return send(413, { error: 'Request too large.' })
+          if (size > (photoAction ? 940000 : 16384))
+            return send(413, { error: 'Request too large.' })
           chunks.push(part)
         }
         try {
@@ -132,19 +157,7 @@ export function createApp({
           'Invalid form.',
         )
       }
-      const cookie = 'sid4183'
-      const sid = (req.headers.cookie || '')
-        .split(';')
-        .map((s) => s.trim())
-        .find((s) => s.startsWith(cookie + '='))
-        ?.slice(cookie.length + 1)
-      const prior =
-        sid &&
-        db
-          .prepare(
-            'SELECT subject,scope FROM sessions WHERE id=? AND expires>?',
-          )
-          .get(sid, now)
+      const prior = session()
       let user = {
         id: prior?.subject || randomUUID(),
         scope: prior?.scope || '',
@@ -180,7 +193,7 @@ export function createApp({
             (expected.startsWith('https:') ? '; Secure' : ''),
         )
       }
-      if (path === '/api/action') {
+      if (path === '/api/action' || photoAction) {
         if (!prior)
           return send(401, { error: 'Session expired. Reload and try again.' })
         check(
@@ -198,7 +211,8 @@ export function createApp({
               error: 'A newer version is available. Refresh and try again.',
             })
           }
-          apply(state, data.type, data.values, user)
+          if (photoAction) changePhoto(db, state, user, data.type, data.values)
+          else apply(state, data.type, data.values, user)
           db.prepare(
             'UPDATE workspace SET body=?,revision=revision+1 WHERE id=1',
           ).run(JSON.stringify(state))

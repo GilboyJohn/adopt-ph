@@ -70,6 +70,15 @@ Set **Location** to **Davao City**. Milo and Chico remain. Open Milo’s profile
 The screenshots show the local demo with fictional records. The [hosted demo](https://adoption.tedxlanang.com) may run a newer build.
 **Demo → Reset demo data** clears sample records and preferences in this browser. Use your browser’s install menu to add the app to your home screen. The demo shell works offline after caching.
 
+### Add a shelter photo in the shared workspace
+
+In the source checkout, start a [shared evaluation](docs/OPERATIONS.md). In **Shelters**, choose **Add photo** next to an available dog. Use a fictional JPEG or PNG up to 5 MiB, describe the dog and confirm permission. The gallery displays the resized image. **Remove photo** restores the original illustration.
+
+<p align="center">
+  <a href="docs/photo-intake.png"><img src="docs/photo-intake.png" width="496" alt="Shelter photo form for Milo with a sample file, a description and the permission box checked."></a><br>
+  <sub>Confirm permission before saving a photo. <a href="docs/photo-mobile.png">See the phone layout.</a></sub>
+</p>
+
 ## Shared evaluation
 
 The optional server provides a central SQLite workspace, server-side permissions, scoped data and revision checks. API responses stay out of the service worker cache. See the [operator guide](docs/OPERATIONS.md) for configuration, storage and data boundaries.
